@@ -1,0 +1,34 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Finding One Good Item</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:930px;padding:4vw;background:#0b1b30;color:#f8f2de;font:17px/1.5 system-ui}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.04em;line-height:1.05;margin:.3em 0}small,a,b{color:#69dfce}small{letter-spacing:.1em}p{color:#cedaea}section{background:#132944;border:1px solid #31516e;border-radius:16px;padding:20px;margin:18px 0}button,select{cursor:pointer;padding:9px 13px;background:#213e5c;color:white;border:1px solid #58738d;font:bold 15px system-ui;border-radius:8px;margin:4px 2px}button[aria-pressed=true]{background:#ffd373;color:#19273c}button.flipped{background:#993a43;color:white;border-color:#ff989b}button:disabled{opacity:.6;cursor:default}.row{display:flex;align-items:center;flex-wrap:wrap;border-top:1px solid #34516a;padding:7px 0}.row span{width:65px}.row em{font-style:normal;color:#94c7d6;margin-left:auto}#out{font-size:22px;color:#ffd373}footer{font-size:14px}a{margin-right:12px}
+</style>
+<small>AI MATH HACKATHON &nbsp; / &nbsp; LEAN 4</small>
+<h1>Finding One Good Item<br>When Answers Can Lie</h1>
+<p>Can you trick the decoder? Choose which items are good, then flip answers. The decoder sees only the answers. It must find one good item or correctly say there are none.</p>
+<section><b>1 &nbsp; Set the hidden truth</b><p>Gold means good. You can turn every item off.</p>
+<div id=items></div><label>Allowed lies <select id=t><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label> <button id=reset>Reset example</button></section>
+<section><b>2 &nbsp; Flip individual answers</b><p id=budget></p><div id=rows></div>
+<div id=out aria-live=polite></div><div id=reason></div></section>
+<section><b>Why this works</b><p>Each item gets one more test than the lie budget. Making a bad item tie or beat a good one would cost at least that many lies. Extra tests of the whole group distinguish an empty group from one with a good item.</p>
+<b>Why no smaller plan works</b><p>Removing the item named by a correct decoder must change at least t + 1 truthful answers. Otherwise t lies could reproduce the same answers without that item. Repeat until one item remains. Distinguishing that item from an empty group needs 2t + 1 tests. Together this gives exactly n(t + 1) + t.</p>
+<a href="https://arxiv.org/pdf/2507.13948#page=7">Gupta &amp; Katona · Problem 1</a><a href="EXCELLENT.md">Proof</a><a href="Excellent.lean">Lean source</a></section>
+<script>
+const $=id=>document.getElementById(id), names=['A','B','C','D'];let good=[false,true,false,true],lies=new Set();
+function decode(scores,total,t){return total<=t?'None':names[scores.indexOf(Math.max(...scores))]}
+function render(){
+const t=+$('t').value, scores=[];let total=0;
+$('items').innerHTML=names.map((n,i)=>'<button aria-pressed="'+good[i]+'" onclick="toggle('+i+')">'+n+'</button>').join('');
+$('budget').textContent=(4*(t+1)+t)+' tests · '+lies.size+' of '+t+' lies used. Red answers have been flipped.';
+$('rows').innerHTML=[...names,'Group'].map((n,i)=>{
+let count=0,html='';for(let j=0;j<(i===4?t:t+1);j++){
+const key=10*i+j, flip=lies.has(key),y=(i===4?good.some(Boolean):good[i])!==flip;
+count+=+y;html+='<button aria-label="'+n+' test '+(j+1)+' '+(y?'yes':'no')+'" class="'+(flip?'flipped':'')+'" '+(!flip&&lies.size>=t?'disabled':'')+' onclick="change('+key+')">'+(y?'Yes':'No')+'</button>'}
+total+=count;if(i<4)scores.push(count);else if(!t)return '';
+return '<div class="row"><span>'+n+'</span>'+html+'<em>'+count+' yes</em></div>'}).join('');
+const pick=decode(scores,total,t);$('out').textContent=pick==='None'?'Decoder finds no good items':'Decoder selects '+pick;
+$('reason').textContent=total+' yes answers in total. '+(total<=t?'This is within the lie budget.':pick+' has the highest individual score. Ties are safe.');
+}
+function toggle(i){good[i]=!good[i];lies.clear();render()}
+function change(k){if(lies.has(k))lies.delete(k);else if(lies.size<+$('t').value)lies.add(k);render()}
+$('reset').onclick=()=>{good=[false,true,false,true];lies.clear();$('t').value=2;render()};$('t').onchange=()=>{lies.clear();render()};render()
+</script></html>

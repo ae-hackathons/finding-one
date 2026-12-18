@@ -1,0 +1,2 @@
+'Excellent.problem_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DecoderAudit.audited' depends on axioms: [propext, Classical.choice, Quot.sound]
