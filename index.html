@@ -1,34 +1,22 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Finding One Good Item</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Three problems in group testing</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:930px;padding:4vw;background:#0b1b30;color:#f8f2de;font:17px/1.5 system-ui}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.04em;line-height:1.05;margin:.3em 0}small,a,b{color:#69dfce}small{letter-spacing:.1em}p{color:#cedaea}section{background:#132944;border:1px solid #31516e;border-radius:16px;padding:20px;margin:18px 0}button,select{cursor:pointer;padding:9px 13px;background:#213e5c;color:white;border:1px solid #58738d;font:bold 15px system-ui;border-radius:8px;margin:4px 2px}button[aria-pressed=true]{background:#ffd373;color:#19273c}button.flipped{background:#993a43;color:white;border-color:#ff989b}button:disabled{opacity:.6;cursor:default}.row{display:flex;align-items:center;flex-wrap:wrap;border-top:1px solid #34516a;padding:7px 0}.row span{width:65px}.row em{font-style:normal;color:#94c7d6;margin-left:auto}#out{font-size:22px;color:#ffd373}footer{font-size:14px}a{margin-right:12px}
+body{background:#102337;color:#faf6eb;margin:5vh auto;padding:0 5vw;max-width:950px;font:18px/1.5 system-ui}a,output,small{color:#70e3cb}h1,h2{font:normal clamp(36px,6vw,68px)/1.1 Georgia;margin:25px 0}h2{font-size:32px}section{padding:5px 0 26px;border-top:1px solid #557085}p{max-width:790px;color:#dae5ec}input{accent-color:#70e3cb;width:min(340px,85%)}output{display:block;font-size:24px}nav{display:flex;gap:25px;flex-wrap:wrap}details{margin-top:20px}summary{cursor:pointer;color:#ffbf86}
 </style>
-<small>AI MATH HACKATHON &nbsp; / &nbsp; LEAN 4</small>
-<h1>Finding One Good Item<br>When Answers Can Lie</h1>
-<p>Can you trick the decoder? Choose which items are good, then flip answers. The decoder sees only the answers. It must find one good item or correctly say there are none.</p>
-<section><b>1 &nbsp; Set the hidden truth</b><p>Gold means good. You can turn every item off.</p>
-<div id=items></div><label>Allowed lies <select id=t><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label> <button id=reset>Reset example</button></section>
-<section><b>2 &nbsp; Flip individual answers</b><p id=budget></p><div id=rows></div>
-<div id=out aria-live=polite></div><div id=reason></div></section>
-<section><b>Why this works</b><p>Each item gets one more test than the lie budget. Making a bad item tie or beat a good one would cost at least that many lies. Extra tests of the whole group distinguish an empty group from one with a good item.</p>
-<b>Why no smaller plan works</b><p>Removing the item named by a correct decoder must change at least t + 1 truthful answers. Otherwise t lies could reproduce the same answers without that item. Repeat until one item remains. Distinguishing that item from an empty group needs 2t + 1 tests. Together this gives exactly n(t + 1) + t.</p>
-<a href="https://arxiv.org/pdf/2507.13948#page=7">Gupta &amp; Katona · Problem 1</a><a href="EXCELLENT.md">Proof</a><a href="Excellent.lean">Lean source</a></section>
-<script>
-const $=id=>document.getElementById(id), names=['A','B','C','D'];let good=[false,true,false,true],lies=new Set();
-function decode(scores,total,t){return total<=t?'None':names[scores.indexOf(Math.max(...scores))]}
-function render(){
-const t=+$('t').value, scores=[];let total=0;
-$('items').innerHTML=names.map((n,i)=>'<button aria-pressed="'+good[i]+'" onclick="toggle('+i+')">'+n+'</button>').join('');
-$('budget').textContent=(4*(t+1)+t)+' tests · '+lies.size+' of '+t+' lies used. Red answers have been flipped.';
-$('rows').innerHTML=[...names,'Group'].map((n,i)=>{
-let count=0,html='';for(let j=0;j<(i===4?t:t+1);j++){
-const key=10*i+j, flip=lies.has(key),y=(i===4?good.some(Boolean):good[i])!==flip;
-count+=+y;html+='<button aria-label="'+n+' test '+(j+1)+' '+(y?'yes':'no')+'" class="'+(flip?'flipped':'')+'" '+(!flip&&lies.size>=t?'disabled':'')+' onclick="change('+key+')">'+(y?'Yes':'No')+'</button>'}
-total+=count;if(i<4)scores.push(count);else if(!t)return '';
-return '<div class="row"><span>'+n+'</span>'+html+'<em>'+count+' yes</em></div>'}).join('');
-const pick=decode(scores,total,t);$('out').textContent=pick==='None'?'Decoder finds no good items':'Decoder selects '+pick;
-$('reason').textContent=total+' yes answers in total. '+(total<=t?'This is within the lie budget.':pick+' has the highest individual score. Ties are safe.');
-}
-function toggle(i){good[i]=!good[i];lies.clear();render()}
-function change(k){if(lies.has(k))lies.delete(k);else if(lies.size<+$('t').value)lies.add(k);render()}
-$('reset').onclick=()=>{good=[false,true,false,true];lies.clear();$('t').value=2;render()};$('t').onchange=()=>{lies.clear();render()};render()
+<small>AI MATH HACKATHON　 /　 LEAN 4</small>
+<h1>How many questions<br>can we trust?</h1>
+<p>Pick any group and ask whether it contains a good item. You don’t know how many are good. What changes if an answer can be false, you can adapt your next question, or you need two good items?</p>
+<nav><a href="https://link.springer.com/content/pdf/10.1007/s42519-026-00560-9.pdf#page=6">Original questions</a><a href="https://github.com/ae-hackathons/finding-one">Proof guide</a><a href="verification.txt">Lean output</a></nav><br>
+<section><h2>01　Fix the questions in advance</h2>
+<p>With n items and up to t lies, finding one good item or certifying none takes exactly n(t + 1) + t tests for n ≥ 1. Try to fool the four-item decoder.</p>
+<nav><a href="fixed.html">Flip answers →</a><a href="Excellent.lean">Lean proof</a></nav></section>
+<section><h2>02　Adapt after each answer</h2>
+<p>With one lie, 14 items need seven questions. Adding one item costs another question. Move the slider to calculate the exact minimum.</p>
+<label>Number of items<br><input id=n type=range min=1 max=200 value=15></label><output id=result aria-live=polite></output>
+<details><summary>Why does the minimum jump?</summary><p>For 15 items, the empty case and 15 singleton cases need all 128 seven-answer strings. After two yes answers a pair can still have its lie available while each member alone would have spent it. The pair needs six endings and only two are free to name its members. The general proof pairs items across the test boundary and reduces the search to a table of counts.</p></details><br>
+<nav><a href="eighth-question/">Try eight questions →</a><a href="Table.lean">Lean calculator</a><a href="Lower.lean">Necessity</a><a href="Build.lean">Sufficiency</a></nav></section>
+<section><h2>03　Find several good items</h2>
+<p>Name any s good items, or report the count if fewer exist. With truthful replies, seven items and a target of two need six adaptive tests. The general recurrence covers any positive target and lie budget, but its tables grow rapidly.</p>
+<nav><a href="finding-two/">Find two →</a><a href="Front.lean">Truthful capacity</a><a href="Minimum.lean">General minimum</a></nav></section>
+<script src="calculator.js"></script><script>
+const slider=document.querySelector('#n');slider.oninput=()=>document.querySelector('output').textContent=slider.value+' items · '+minimum(+slider.value)+' questions';slider.oninput()
 </script></html>
