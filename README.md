@@ -1,5 +1,9 @@
 # One Paper, Three Search Problems
 
+**Formal proof in Lean 4**
+
+[Slides 22–27](talk.pdf#page=22) explain the proof and show the Lean code for the main steps. The appendix speaker notes contain the full source. The [Lean project](lean-proof.zip) includes the source files, build instructions and verification log. The same ZIP is attached to the PDF.
+
 [Full paper](https://ae-hackathons.github.io/finding-one/paper.pdf) · [LaTeX source](paper.tex) · [Public slides](https://ae-hackathons.github.io/finding-one/talk.pdf) · [Five-minute talk](TALK.md) · [Submission](SUBMISSION.md) · [Fresh Lean build](proof-check.txt)
 
 [Interactive experiments](https://ae-hackathons.github.io/finding-one/) · [Google Slides](https://docs.google.com/presentation/d/1Jq3xBg01hgaE_Javw3WVW6I0HSFz_m0Gmy10iTPpNMA/edit) · [Lean and experiment logs](verification.txt)
