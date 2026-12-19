@@ -1,0 +1,386 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\vol}{\mathop{\rm vol}}
+\newcommand{\yes}{\mathsf{Y}}
+\newcommand{\no}{\mathsf{N}}
+\newcommand{\fit}{\mathcal F}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title{Finding a good item with one unreliable answer\\[5pt]\large Exact adaptive search and two related group-testing problems}
+\author{Tiago de Gaspari}
+\date{Research draft \quad December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A query asks whether any member of a chosen pool is good. An adversary
+may flip one reply. We give an exact test for whether $d$ adaptive queries
+suffice to find a good item among $n$ items or certify that none exists.
+A table with three rows per depth takes $O(dn^2)$ arithmetic operations
+to evaluate for $n,d\ge1$. Its necessity proof contracts pairs of items
+in one branch of a decision tree. We also determine the fixed-query
+minimum for $t$ lies and give a finite recurrence for finding several
+items. These are the three questions posed by Gupta and Katona.
+The main mathematical statements have machine-checked Lean 4 proofs.
+\end{abstract}
+
+\section{Model and results}
+A hidden set $S$ is any subset of a known finite universe $U$ of size $n$.
+A query $Q\subseteq U$ has truthful reply $[S\cap Q\ne\varnothing]$.
+Up to $t$ replies may be flipped, with the hidden set held fixed.
+Repeated queries are permitted. An adaptive strategy selects each query
+from the preceding replies. A fixed strategy chooses the entire list in
+advance. We minimize worst-case depth. We may pad a shorter branch with
+ignored tests.
+
+Gupta and Katona \cite{GK} determine the fixed minimum $2n+1$ for finding
+one good item with one lie, $n\ge1$. In their Problem 2 the strategy
+is adaptive and the lie budget is one. For $n=15$, the elementary count
+$16(7+1)=2^7$ leaves open whether seven tests suffice. In fact eight
+are necessary. Fourteen items require only seven. The following criterion
+decides every such question.
+
+\begin{theorem}\label{main}
+For one lie, a strategy of depth $d$ that names an element of $S$ or
+correctly reports $S=\varnothing$ exists exactly when $T_d(2,n)>0$,
+where $T$ is given in Section~\ref{table}. The minimum is the first
+such $d$.
+\end{theorem}
+
+Sections~\ref{fixed} and~\ref{many} answer Problem 1 and give an exact
+computational characterization for Problem 3. We interpret the latter
+as naming $s$ good items if possible and otherwise reporting just the
+number $r<s$. If $U$ is empty, all these tasks take zero tests.
+
+\section{A recurrence for one lie}
+At a node each possible hidden set has status 2 if it has contradicted no
+answer, 1 if it has contradicted one and 0 otherwise. A disagreement
+decreases the status by one, stopping at zero. Call status 2 fresh.
+Use $z$ for the status of the empty set and put
+\[
+ w_d(0)=0,\quad w_d(1)=1,\quad w_d(2)=d+1,\qquad
+ V_d(a,c,z)=(d+1)a+c+w_d(z).
+\]
+For each fresh singleton there are $d+1$ distinct continuation strings
+with at most one disagreement. They correspond to no lie or a lie at
+each remaining position. Even with adaptive questions, the first
+different lie decision changes the next reply. A singleton of status 1
+needs one string. Different singletons and the empty set demand distinct
+outputs and hence disjoint strings. This proves the volume bound for any
+chosen collection of singleton possibilities and the empty case.
+
+Write $z^-=\max(0,z-1)$. Define $\fit_0(a,c,z)$ by $V_0(a,c,z)\le1$.
+For $d+1$ questions require $V_{d+1}(a,c,z)\le 2^{d+1}$ and the existence
+of integers $0\le i\le a$, $0\le k\le c$ with $x=a-i$ such that
+\begin{align}
+ x=0\ &\text{or}\ k=0, \label{normal}\\
+ V_d(x,c-k,z)+i&\le 2^d,\label{novol}\\
+ \fit_d(i,x+k,z^-)&\quad\text{and}\quad\fit_d(x,c-k,z).\label{children}
+\end{align}
+The intended query tests $i$ fresh and $k$ optional items.
+Condition~\eqref{normal} is the key restriction. We prove necessity
+and sufficiency with different invariants, so the recurrence does not
+assume that arbitrary histories are determined by these counts.
+
+\subsection{Necessity}
+Call a state rich on disjoint sets $A,C$ if every subset of $A\cup C$
+meeting $A$ is fresh, and every singleton in $C$ is possible. Other
+worlds are unrestricted. Put $a=|A|$ and $c=|C|$. Richness holds at the
+root with $A=U,C=\varnothing,z=2$.
+
+\begin{lemma}
+If a rich state admits a depth-$d$ strategy, then $\fit_d(a,c,z)$.
+\end{lemma}
+\begin{proof}
+Use induction on depth. Volume gives the root inequality and the base
+case. For the first query partition $A=I\sqcup X$ and $C=K\sqcup L$,
+where $I,K$ are tested. Write $i=|I|$, $x=|X|$, $k=|K|$. In the no
+branch the state is rich on $X,L$, the empty status remains $z$, and
+all $i$ tested fresh singletons are possible. This gives
+$V_d(x,c-k,z)+i\le2^d$.
+
+In the yes branch, within $I\cup X\cup K$, any set that touches $I$
+or touches both $X$ and $K$ remains fresh. All singletons in $X\cup K$
+are possible. Form $m=\min(x,k)$ disjoint pairs, each with one member
+in $X$ and one in $K$. Restrict to worlds where each pair is either
+present together or absent together. Replace a pair by a single label.
+Any old query is simulated by including the label when the query
+contains either member. A returned member becomes the label. Thus the
+old strategy solves this restricted problem without extra questions.
+The restricted state is rich on the $i+m$ tested or paired labels and
+the $x+k-2m$ remaining optional labels. The empty status is $z^-$.
+Induction gives the first child of \eqref{children} with
+$i'=i+m,\ k'=k-m,\ x'=x-m$.
+
+In the no branch move any $m$ labels of $X$ to the optional class.
+The richness assumptions still hold, so induction gives the second
+child for the same $i',k'$. The two branch restrictions need not specify
+the same hidden set. Each branch of a winning tree must work on every
+subfamily of its own possible worlds. Now $x'k'=0$. The left side of
+\eqref{novol} changes by $(1-d)m$, which is nonpositive for $d\ge1$.
+When $d=0$, $m>0$ would force $a,c\ge1$ and $V_1\ge3>2$.
+This proves all conditions.
+\end{proof}
+
+\subsection{Sufficiency}
+A cover consists of disjoint subsets $A,C,B$ of sizes $a,c,b$.
+Every possible nonempty world must meet $A\cup C\cup B$. Every fresh
+nonempty world must meet $A$ and avoid $B$. Outside elements are allowed.
+At the root take $A=U$ and $B=C=\varnothing$.
+
+\begin{lemma}
+A covered state is solvable in $d$ questions whenever $\fit_d(a,c,z)$
+and $V_d(a,c,z)+b\le 2^d$.
+\end{lemma}
+\begin{proof}
+At depth zero at most one candidate label, including a possible empty
+case, remains in the cover. Return it. With no possible world any
+output is valid. At depth $d+1$ use witnesses $i,k$ in
+\eqref{normal}--\eqref{children}. Split $A,C$ as in the preceding
+proof and write $B=J\sqcup R$. Query $I\cup K\cup J$.
+The child covers, in order $A,C,B$, are
+\[
+ \yes:\ (I,X\cup K,J),\qquad
+ \no:\ (X,L,I\cup R).
+\]
+Indeed a truthful yes hits the query, and a lying yes came from a
+fresh world meeting $A$. A fresh yes avoids $B$ and hits $I$ or $K$.
+If $K$ is nonempty then $X$ is empty, so it always hits $I$.
+A truthful no misses the query and must meet $X,L$ or $R$.
+A lying no still meets $I$ or $X$. A fresh no meets $X$ and avoids
+$I\cup R$. The empty statuses are $z^-$ and $z$, respectively.
+
+The available spaces for $J,R$ are
+\[
+ 2^d-V_d(i,x+k,z^-),\qquad 2^d-V_d(x,c-k,z)-i .
+\]
+Both are nonnegative by the recurrence. Their sum is
+$2^{d+1}-V_{d+1}(a,c,z)$ since $w_d(z^-)+w_d(z)=w_{d+1}(z)$.
+Thus we may distribute all of $B$ within these spaces. Apply induction
+to both branches.
+\end{proof}
+
+At the root the two lemmas give the equivalence with $\fit_d(n,0,2)$.
+
+\section{Computing the minimum}\label{table}
+Let $[u]_+=\max(0,u)$ and
+$R_d(z,a)=[2^d+1-(d+1)a-w_d(z)]_+$. Start with $T_0=R_0$.
+For each $i=0,\ldots,a$, set
+\[
+ x=a-i,\quad y=T_d(z^-,i),\quad
+ h=\min\{T_d(z,x),[R_d(z,x)-i]_+\}.
+\]
+Set $E_i=0$ if $x\ge y$ or $h=0$. Otherwise put
+$E_i=h+[x=0](y-1)$, with brackets denoting the indicator. Then
+\[
+ T_{d+1}(z,a)=\min\{R_{d+1}(z,a),\ \max_{0\le i\le a} E_i\}.
+\]
+\begin{proof}[Proof of Theorem~\ref{main}]
+Inductively $\fit_d(a,c,z)$ holds exactly for $c<T_d(z,a)$.
+For a trial $i$, the yes allowance is $x+k<y$ and the no allowance
+including \eqref{novol} is $c-k<h$. When $x>0$, necessarily $k=0$.
+When $x=0$, we can split $c$ into two nonnegative counts at most $y-1$
+and $h-1$, respectively, precisely for $c\le y+h-2$ when both capacities
+are positive. This proves the formula, including the root volume cap.
+Now apply the two lemmas. Testing every item three times ensures termination.
+\end{proof}
+
+For each of three statuses and each $a\le n$ we scan $a+1$ choices.
+Keeping two consecutive depths takes $O(n)$ integers and computing
+through depth $d$ takes $O(dn^2)$ arithmetic operations. Values can
+have $O(d+1)$ bits. This is an arithmetic cost analysis, separate from
+the formal equivalence. The following values are reproducible with
+\texttt{RunTable.lean}.
+\[
+\begin{array}{c|rrrrrrrr}
+ d&5&6&7&8&9&10&11&12\\ \hline
+ \max n&3&7&14&26&48&89&167&311
+\end{array}
+\]
+
+\subsection{Why the count fails at fifteen}
+Suppose seven questions worked. The empty case and the 15 singleton
+cases occupy all 128 strings. If the first question tests $i$ labels,
+the yes branch has $7i+(16-i)$ required strings, hence $i=8$.
+After yes, a second question testing $j$ of these eight and $k$
+outsiders needs $8+5j+k=32$ strings on yes--yes. Thus $k>0$
+and $j<8$. Pick one member of the first pool omitted by the second
+query, and an outsider included in the second query. Each singleton has spent its
+lie on this path and has just one remaining string. Together they
+answer both questions truthfully and require six distinct strings,
+each returning one of those two labels. Only two such strings exist,
+a contradiction. This obstruction comes from a world with two good
+items even though the volume bound only counted worlds of size at most one.
+
+\section{Fixed questions with arbitrary lies}\label{fixed}
+\begin{theorem}
+For $n\ge1$, finding one good item or certifying emptiness with fixed
+queries and at most $t$ lies takes exactly $n(t+1)+t$ queries.
+\end{theorem}
+\begin{proof}
+Test each singleton $t+1$ times and the full universe $t$ times.
+If $S$ is empty there are at most $t$ yes replies. Otherwise at least
+$2t+1$ truthful replies would be yes, so at least $t+1$ remain.
+In that case output a label with a maximum number of individual yes
+replies. A good label leads a bad label by $t+1$ before errors, and
+each error can decrease this lead by at most one. Thus any maximizer
+is good.
+
+Conversely, start at the full good set. As long as at least two
+elements remain, delete the element the rule returns on the truthful
+transcript. At least $t+1$ positive answers disappear, since otherwise
+at most $t$ lies would reproduce the old transcript and force a wrong
+output. No new positive answer can appear. For the last singleton,
+at least $2t+1$ positive answers are necessary. Otherwise divide those
+positions into two sets of at most $t$ each and send yes on just the
+first set, a transcript compatible both with this singleton and with
+emptiness. Summing gives $(n-1)(t+1)+2t+1$.
+\end{proof}
+
+\section{Finding several good items}\label{many}
+Let $s\ge1$. A legal terminal answer either names $s$ different good
+items or reports the true count $r<s$. For any $t$ the following
+finite procedure decides feasibility for both fixed and adaptive tests.
+
+\subsection{Profiles of possible inputs}
+Group items by their membership vectors in tests already asked.
+A type is such a vector. Let $h_x$ count items of type $x$ and
+$V$ denote the types represented among the good items. Every subset
+of $\{x:h_x>0\}$ is a realizable support $V$. The number $p(V)$ of
+disagreements with an answer history depends only on $V$. Keep one
+function $p$ per history under consideration. Initially there is just
+the zero function on supports of the single initial type.
+
+A test splits type $x$ into $(x,0)$ outside and $(x,1)$ inside.
+For a new support $W$ and reply $y$, the new function is
+\[
+ p_y(W)=p(\operatorname{proj}_1 W)+
+ [\, [W\text{ contains an inside type}]\ne y\,].
+\]
+For adaptive questions, send the two reply lists to separate
+continuations. For fixed questions, keep both replies for every old
+history in one combined list before choosing the next test. Equivalently
+use this same combined list for both children. The continuation then
+has to work for all histories together, and one continuation suffices.
+
+At a leaf check each history separately. Write $\mathcal V$ for its
+realizable supports with $p(V)\le t$. At least one of the following
+must hold.
+\begin{enumerate}
+\item There are $s$ types of multiplicity one belonging to every
+$V\in\mathcal V$.
+\item For some $r<s$, every $V\in\mathcal V$ has size $r$ and uses
+only types of multiplicity one.
+\end{enumerate}
+These conditions are sufficient by inspection. Conversely a named item
+must be present in every compatible world. Another item of the same
+type could replace it, so its type must be a singleton. If a realized
+support uses any type of multiplicity at least two, choosing one or
+two representatives gives different counts with the same history.
+Thus the second condition is necessary for a count answer. For an
+impossible history the second condition holds vacuously with $r=0$.
+
+\subsection{Computing the capacity}
+For $n\ge1$ use a cap $M=n$. A profile $b$ represents every vector
+$h$ with $h_x\le b_x$ in every coordinate. At a leaf enumerate the
+profiles in $\{0,1,M\}$ per coordinate satisfying the preceding test
+for each history. They cover exactly the feasible multiplicities up
+to the cap. Indeed, removing items can only remove possible worlds,
+and raising counts already at least two to $M$ leaves both criteria
+unchanged.
+
+At a nonterminal node take every pair of profiles $b,c$ obtained from
+the two continuations, and output a profile
+\[
+ a_x=\min\{M,\ \min(b_{x,0},c_{x,0})+\min(b_{x,1},c_{x,1})\}.
+\]
+\begin{theorem}
+For depth $d$, a strategy exists exactly when some root profile has
+its sole entry at least $n$. The minimum is found by trying depths
+from zero through $n(2t+1)$.
+\end{theorem}
+\begin{proof}
+The leaf argument starts induction. A chosen test has to respect both
+children's allowances for each child type. Adding these two minimum
+allowances bounds the parent count. Conversely, a count up to that
+sum can be split into inside and outside parts respecting both bounds.
+Choose arbitrary representatives for the parts in each type to realize
+a common test. Induction supplies the continuations. In the fixed case
+both lists are identical and either winning continuation handles every
+reply. The root has one type. Repeating each singleton $2t+1$ times
+recovers every label by majority, proving the stopping bound.
+\end{proof}
+
+The number of profiles can be very large. This recurrence gives exact
+values in principle. Its computational cost is very different from the
+three-row algorithm of Section~\ref{table}.
+
+\subsection{Two sharper truthful results}
+For fixed tests and $t=0$ the minimum is $n$ for every $s\ge1$.
+Individual tests work. For necessity begin with all items good.
+While the good set is nonempty, delete a named good item or, after
+a count output, any good item. The old output becomes invalid, so
+at least one positive reply disappears on each of $n$ deletions.
+
+\begin{theorem}
+For adaptive truthful tests, $s=2$ and $n=2^k-1$ with $k\ge3$, the
+minimum is $2k$.
+\end{theorem}
+\begin{proof}
+Include a dummy candidate for emptiness. Split the candidate list in
+half, testing the half without the dummy whenever it is present.
+A yes identifies a half containing a good item, while a no excludes
+the tested half. Once the dummy is absent, the retained list always
+contains a good item. Thus $k$ queries suffice to find one or report
+emptiness. Remove a found item and repeat on the entire remaining
+universe in at most $k$ queries.
+
+For necessity let $F(u)=1+u+\binom u2$. Distinct sets of size at most
+two need distinct leaves. The only doubt is two singletons giving
+a count of one. Their union follows their common path and invalidates
+that output. Thus there are at least $F(u)$ distinguishable cases.
+After a no, the remaining universe is unrestricted. With five items
+and four tests the first split would have to divide 16 cases equally.
+But $F(3)=7$ and $F(4)=11$ rule out eight no cases. Thus for seven
+items with five tests, no can leave at most four items. Yes has at
+least $29-11=18$ cases for 16 endings, a contradiction.
+
+Assume the lower bound at $N-1$, $N=2^k$. With $2N-1$ items and
+$2k+1$ tests, first-yes and no-then-yes together can hold at most
+$3N^2/2$ cases. Two no replies leave at least
+$F(2N-1)-3N^2/2=F(N-2)+N/2-1$ cases. Hence at least $N-1$ items
+remain with only $2k-1$ tests, impossible by induction. Restricting
+to fewer items is always permitted by declaring the others bad.
+\end{proof}
+
+\section{Verification and scope}
+The repository \cite{repo} contains the full Lean sources.
+\texttt{Game}, \texttt{Merge}, \texttt{Lower} and \texttt{Build}
+establish the one-lie model, contraction and both invariants.
+\texttt{Hunt.calculator} in \texttt{Table.lean} certifies the table.
+\texttt{Excellent.problem\_one} and \texttt{DecoderAudit.audited}
+cover the fixed case. \texttt{Many.exactMinimum} certifies the general
+minimum, and \texttt{Two.exactFamily} covers the infinite family.
+Run \texttt{sh verify.sh} with Lean and Mathlib 4.19.0.
+The numerical demonstrations are separate tests of the implementations.
+
+These results assume exact pooled replies except for a bounded number
+of flips. No probabilistic or empirical reliability claim follows.
+The two-item argument uses ideas related to classical two-defective
+testing \cite{CHL}. Here arbitrarily many items may be good.
+OpenAI Codex assisted with the proofs, formalization, tests and
+exposition. Research priority has not been independently established.
+
+\begin{thebibliography}{9}
+\bibitem{GK} Gupta and Katona. \emph{Finding one excellent element in
+case of one lie}. \href{https://arxiv.org/pdf/2507.13948\#page=7}{Preprint, problems 1--3}.
+\href{https://doi.org/10.1007/s42519-026-00560-9}{Journal version, 2026}.
+\bibitem{CHL} Chang, Hwang and Lin.
+\href{https://www.sciencedirect.com/science/article/pii/0166218X82900671}{Group testing with two defectives}, 1982.
+\bibitem{repo} T. de Gaspari. \emph{One Paper, Three Search Problems}.
+\url{https://github.com/ae-hackathons/finding-one}.
+\end{thebibliography}
+\end{document}

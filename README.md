@@ -1,8 +1,12 @@
-# Three problems in group testing
+# One Paper, Three Search Problems
+
+[Full paper](https://ae-hackathons.github.io/finding-one/paper.pdf) · [LaTeX source](paper.tex) · [Public slides](https://ae-hackathons.github.io/finding-one/talk.pdf) · [Five-minute talk](TALK.md) · [Submission](SUBMISSION.md) · [Fresh Lean build](proof-check.txt)
 
 [Interactive experiments](https://ae-hackathons.github.io/finding-one/) · [Google Slides](https://docs.google.com/presentation/d/1Jq3xBg01hgaE_Javw3WVW6I0HSFz_m0Gmy10iTPpNMA/edit) · [Lean and experiment logs](verification.txt)
 
 [Gupta and Katona, page 6](https://link.springer.com/content/pdf/10.1007/s42519-026-00560-9.pdf#page=6) ask three questions. A test reports whether a chosen group contains at least one good item. Any subset can be good, including none. We minimize the worst-case number of tests. Repetitions are allowed and a lie flips one answer. Adaptive tests can depend on earlier replies.
+
+**Main result.** With one false answer and adaptive tests, seven questions suffice for 14 items, but 15 items need eight. [The exact table](Table.lean) works for every input size. The [paper](paper.pdf) proves why the table captures every strategy.
 
 ## 1. Find one with fixed tests
 
@@ -51,11 +55,7 @@ These are exact recurrences. The general tables can become impractically large e
 Use Lean and mathlib 4.19.0, Python 3.11 and Node.js. The log records a local Lean build with cached mathlib. Warnings about unused variables do not introduce axioms.
 
 ```sh
-lake update
-lake exe cache get
-lake build
-lake env lean RunTable.lean
-lake env lean RunProfiles.lean
+sh verify.sh
 python3 excellent_test.py
 python3 adaptive.py
 python3 profiles.py
@@ -63,4 +63,6 @@ node eighth-question/test.js
 node finding-two/test.js
 ```
 
-The formal proofs certify mathematical models. The web demos illustrate specific strategies. The one-lie slider uses the table, while the 15-item game uses a separate ordered search. The Python one-lie tests visit every hidden set and every lie position through 16 items. The general Lean smoke test runs through depth two. The optimized truthful Python calculation runs through depth five.
+The formal proofs certify mathematical models. The web demos illustrate specific strategies. The one-lie slider uses the table, while the 15-item game uses a separate ordered search. The Python one-lie tests visit every hidden set and every lie position through 16 items. The general Lean smoke test runs through depth two. The default truthful Python examples run through depth four. Run pdflatex paper.tex twice to rebuild the paper.
+
+Tiago de Gaspari. OpenAI Codex assisted with proof development, implementation, verification and presentation.

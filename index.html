@@ -1,11 +1,11 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Three problems in group testing</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>One Paper, Three Search Problems</title><meta property="og:image" content="https://ae-hackathons.github.io/finding-one/cover.png"><meta name="description" content="Fourteen items take seven questions. Fifteen take eight. Explore optimal group testing when one answer can be a lie.">
 <style>
 body{background:#102337;color:#faf6eb;margin:5vh auto;padding:0 5vw;max-width:950px;font:18px/1.5 system-ui}a,output,small{color:#70e3cb}h1,h2{font:normal clamp(36px,6vw,68px)/1.1 Georgia;margin:25px 0}h2{font-size:32px}section{padding:5px 0 26px;border-top:1px solid #557085}p{max-width:790px;color:#dae5ec}input{accent-color:#70e3cb;width:min(340px,85%)}output{display:block;font-size:24px}nav{display:flex;gap:25px;flex-wrap:wrap}details{margin-top:20px}summary{cursor:pointer;color:#ffbf86}
 </style>
 <small>AI MATH HACKATHON　 /　 LEAN 4</small>
-<h1>How many questions<br>can we trust?</h1>
-<p>Pick any group and ask whether it contains a good item. You don’t know how many are good. What changes if an answer can be false, you can adapt your next question, or you need two good items?</p>
-<nav><a href="https://link.springer.com/content/pdf/10.1007/s42519-026-00560-9.pdf#page=6">Original questions</a><a href="https://github.com/ae-hackathons/finding-one">Proof guide</a><a href="verification.txt">Lean output</a></nav><br>
+<h1>One Paper, Three<br>Search Problems</h1>
+<p><strong>Fourteen items need seven questions. Fifteen need eight.</strong> Pick any group and ask whether it contains a good item. You don’t know how many are good. What changes if an answer can be false, you can adapt your next question, or you need two good items?</p>
+<nav><a href="paper.pdf">Full proof</a><a href="talk.pdf">Slides</a><a href="https://link.springer.com/content/pdf/10.1007/s42519-026-00560-9.pdf#page=6">Original questions</a><a href="https://github.com/ae-hackathons/finding-one">Proof guide</a><a href="proof-check.txt">Lean output</a></nav><br>
 <section><h2>01　Fix the questions in advance</h2>
 <p>With n items and up to t lies, finding one good item or certifying none takes exactly n(t + 1) + t tests for n ≥ 1. Try to fool the four-item decoder.</p>
 <nav><a href="fixed.html">Flip answers →</a><a href="Excellent.lean">Lean proof</a></nav></section>
