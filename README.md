@@ -1,5 +1,11 @@
 # One Paper, Three Search Problems
 
+> **Indago · Hosted review**
+>
+> Indago marked the paper “blocked”. The reviewers disagreed on whether the recurrence in Theorem 5 fully answers the question about finding several good items.
+>
+> [Indago report](https://indago.ae.studio/submissions/ea46d425-46fe-4716-b9b1-0edf894156f3) (AE Studio sign-in) · [Local verification record](INDAGO.md)
+
 **Formal proof in Lean 4**
 
 [Slides 22–27](talk.pdf#page=22) explain the proof and show the Lean code for the main steps. The appendix speaker notes contain the full source. The [Lean project](lean-proof.zip) includes the source files, build instructions and verification log. The same ZIP is attached to the PDF.
