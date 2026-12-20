@@ -80,3 +80,13 @@ theorem exactMinimum (fixed : Bool) (U : W) (s t : ℕ) (pos : 0 < s) (n : 0 < U
       (decideBudget fixed U s t d pos n).mp w⟩)
   exact le_trans (min'_le _ _ (member fixed U s t pos n)) (by omega)
 #print axioms exactMinimum
+
+-- Keep the pointwise feasibility test and the least-budget guarantee together.
+theorem profileCriterion (fixed : Bool) (U : W) (s t : ℕ) (pos : 0 < s) (n : 0 < U.card) :
+    (∀ d, Play fixed U s t d [fun _ => 0] ↔ U.card ≤ cap fixed U.card s t d) ∧
+    minimum fixed U s t pos n ≤ U.card*(2*t+1) ∧
+    Play fixed U s t (minimum fixed U s t pos n) [fun _ => 0] ∧
+    ∀ d, Play fixed U s t d [fun _ => 0] → minimum fixed U s t pos n ≤ d :=
+  ⟨fun d => decideBudget fixed U s t d pos n, min'_le _ _ (member fixed U s t pos n),
+    exactMinimum fixed U s t pos n⟩
+#print axioms profileCriterion

@@ -23,15 +23,23 @@ A table with three rows per depth takes $O(dn^2)$ arithmetic operations
 to evaluate for $n,d\ge1$. Its necessity proof contracts pairs of items
 in one branch of a decision tree. We also determine the fixed-query
 minimum for $t$ lies and give a finite recurrence for finding several
-items. These are the three questions posed by Gupta and Katona.
-The main mathematical statements have machine-checked Lean 4 proofs.
+items. For Gupta and Katona's Problem 3 we give a partial answer:
+we give a finite decision procedure, exact minima for $s\ge n$ with
+lies, and matching order bounds for truthful adaptive search.
+The general minimum for $2\le s<n$ remains in algorithmic form
+outside the special cases below.
+We prove the feasibility criteria and minimum guarantees in Lean 4.
 \end{abstract}
 
 \section{Model and results}
 A hidden set $S$ is any subset of a known finite universe $U$ of size $n$.
 A query $Q\subseteq U$ has truthful reply $[S\cap Q\ne\varnothing]$.
 Up to $t$ replies may be flipped, with the hidden set held fixed.
-Repeated queries are permitted. An adaptive strategy selects each query
+Repeated queries are permitted. For Problem 1 we extend the
+one-lie convention of up to three copies of a pool in \cite{GK} to
+unrestricted repetition for $t$ lies. Our result also holds with a
+cap of $2t+1$ copies: the lower bound allows arbitrary multiplicity
+and the construction uses at most that many even for $n=1$. An adaptive strategy selects each query
 from the preceding replies. A fixed strategy chooses the entire list in
 advance. We minimize worst-case depth. We may pad a shorter branch with
 ignored tests.
@@ -47,18 +55,26 @@ decides every such question.
 For one lie, a strategy of depth $d$ that names an element of $S$ or
 correctly reports $S=\varnothing$ exists exactly when $T_d(2,n)>0$,
 where $T$ is given in Section~\ref{table}. The minimum is the first
-such $d$.
+such $d$ and exists in $[0,3n]$.
 \end{theorem}
 
 Sections~\ref{fixed} and~\ref{many} answer Problem 1 and give an exact
 computational characterization for Problem 3. We interpret the latter
 as naming $s$ good items if possible and otherwise reporting just the
 number $r<s$. If $U$ is empty, all these tasks take zero tests.
+For $s\ge2$, explicit minima cover $n\le s$ with arbitrary lies,
+fixed truthful tests, and adaptive truthful tests with $s=2$ and
+$n=2^k-1$, $k\ge3$. Theorem~5 gives a decision procedure for
+the remaining cases, which we leave open in explicit form.
 
 \section{A recurrence for one lie}
-At a node each possible hidden set has status 2 if it has contradicted no
+At a node each candidate hidden set has status 2 if it has contradicted no
 answer, 1 if it has contradicted one and 0 otherwise. A disagreement
-decreases the status by one, stopping at zero. Call status 2 fresh.
+decreases the status by one, stopping at zero. A set is \emph{possible} if its status is at least 1 and
+\emph{fresh} if its status is 2. We track disjoint classes $A,C$ of
+labels, of sizes $a,c$. A fresh label in $A$ has a fresh singleton.
+An optional label in $C$ has a possible singleton, which may be fresh.
+The precise requirements on larger sets depend on the invariant below.
 Use $z$ for the status of the empty set and put
 \[
  w_d(0)=0,\quad w_d(1)=1,\quad w_d(2)=d+1,\qquad
@@ -69,8 +85,12 @@ with at most one disagreement. They correspond to no lie or a lie at
 each remaining position. Even with adaptive questions, the first
 different lie decision changes the next reply. A singleton of status 1
 needs one string. Different singletons and the empty set demand distinct
-outputs and hence disjoint strings. This proves the volume bound for any
-chosen collection of singleton possibilities and the empty case.
+outputs and hence disjoint strings. A depth-$d$ tree has $2^d$ reply strings
+after padding. Counting $d+1$ for each singleton in $A$, at least one
+for each in $C$, and $w_d(z)$ for the empty set gives the volume bound
+\[
+ V_d(a,c,z)\le 2^d.
+\]
 
 Write $z^-=\max(0,z-1)$. Define $\fit_0(a,c,z)$ by $V_0(a,c,z)\le1$.
 For $d+1$ questions require $V_{d+1}(a,c,z)\le 2^{d+1}$ and the existence
@@ -110,8 +130,10 @@ present together or absent together. Replace a pair by a single label.
 Any old query is simulated by including the label when the query
 contains either member. A returned member becomes the label. Thus the
 old strategy solves this restricted problem without extra questions.
-The restricted state is rich on the $i+m$ tested or paired labels and
-the $x+k-2m$ remaining optional labels. The empty status is $z^-$.
+The fresh class of the restricted state consists of the $i$ labels
+in $I$ and the $m$ new pair labels. The $x+k-2m$ unpaired labels
+of $X\cup K$ form the optional class. In particular, an unpaired
+tested label from $K$ need only have a possible singleton. The empty status is $z^-$.
 Induction gives the first child of \eqref{children} with
 $i'=i+m,\ k'=k-m,\ x'=x-m$.
 
@@ -185,7 +207,9 @@ including \eqref{novol} is $c-k<h$. When $x>0$, necessarily $k=0$.
 When $x=0$, we can split $c$ into two nonnegative counts at most $y-1$
 and $h-1$, respectively, precisely for $c\le y+h-2$ when both capacities
 are positive. This proves the formula, including the root volume cap.
-Now apply the two lemmas. Testing every item three times ensures termination.
+Now apply the two lemmas. Testing each singleton three times
+and taking the majority identifies the entire set in $3n$ queries.
+Thus a first positive entry exists, including at depth zero for $n=0$.
 \end{proof}
 
 For each of three statuses and each $a\le n$ we scan $a+1$ choices.
@@ -298,9 +322,11 @@ the two continuations, and output a profile
  a_x=\min\{M,\ \min(b_{x,0},c_{x,0})+\min(b_{x,1},c_{x,1})\}.
 \]
 \begin{theorem}
-For depth $d$, a strategy exists exactly when some root profile has
-its sole entry at least $n$. The minimum is found by trying depths
-from zero through $n(2t+1)$.
+Fix $n,s\ge1$, $t\ge0$ and either the fixed or the adaptive model.
+Let $C_d$ be the maximum of the sole entries of the depth-$d$ root
+profiles, with default zero. For every $d$, a strategy exists at depth
+$d$ if and only if $n\le C_d$. The minimum feasible depth is the first
+such $d$ in $[0,n(2t+1)]$.
 \end{theorem}
 \begin{proof}
 The leaf argument starts induction. A chosen test has to respect both
@@ -314,9 +340,67 @@ reply. The root has one type. Repeating each singleton $2t+1$ times
 recovers every label by majority, proving the stopping bound.
 \end{proof}
 
-The number of profiles can be very large. This recurrence gives exact
-values in principle. Its computational cost is very different from the
-three-row algorithm of Section~\ref{table}.
+The number of profiles can be very large. Theorem~5 is a finite
+decision procedure. It gives no efficient evaluation guarantee or
+general closed formula. The following bounds and special cases do
+not require evaluating the general profile table.
+
+\subsection{When the target is at least the universe size}
+Suppose $1\le n\le s$. This is exactly the problem of learning
+$|S|$: when $s=n$ the only set of size $s$ is $U$ itself, so a count
+of $n$ and the answer naming every item are interchangeable.
+For every $t\ge0$ the exact depths are
+\[
+ D_{\rm fixed}=n(2t+1),\qquad D_{\rm adaptive}=n(t+1)+t.
+\]
+For fixed tests compare $U$ with $U\setminus\{i\}$. Their counts
+differ and only the singleton test $\{i\}$ separates them. If there
+are at most $2t$ copies, splitting the differing positions into two
+parts of size at most $t$ gives a common possible transcript.
+Thus every singleton needs at least $2t+1$ copies. Majority attains
+the bound.
+
+Adaptively, ask each singleton until one reply has occurred $t+1$
+times for that singleton. This reply is true. Every other reply to
+that singleton consumed a lie, so at most $t$ extra tests are needed
+in total. For necessity, follow the truthful path for $S=U$.
+Each singleton must occur at least $t+1$ times, since otherwise
+$U\setminus\{i\}$ could mimic the path. Let $i$ be the last label
+to reach $t+1$ occurrences. Immediately before that occurrence there
+have been at least $(n-1)(t+1)+t$ tests. The prefix is consistent
+both with $U$ at no cost and with $U\setminus\{i\}$ at cost $t$.
+For the next $t$ tests answer truthfully for $U\setminus\{i\}$.
+This extension also costs $U$ at most $t$ lies. No strategy can stop
+along it, since both counts remain possible. At least one further
+test is required, giving $n(t+1)+t$ in all.
+For example, two items, a target of two and one lie require five
+adaptive or six fixed tests. The script \texttt{count\_cases.py}
+checks small instances by direct game search and fixed-list enumeration.
+
+\subsection{Truthful adaptive bounds for all target sizes}
+For $1\le s\le n$, write $D$ for the truthful adaptive minimum.
+Then
+\[
+ \max\{s,\log_2\binom ns\}\ \le D\ \le\
+ s\bigl(2+\lceil\log_2\lceil n/s\rceil\rceil\bigr).
+\]
+Each size-$s$ hidden set needs a different output, hence a different
+leaf. On the path for any one such set, each of its $s$ members
+must be the sole good item in some query, or deleting it would
+preserve that path. This proves both lower bounds.
+
+Partition $U$ into $s$ groups of size at most $\lceil n/s\rceil$.
+Test a group's remaining items together. A negative answer finishes
+that group. On a positive answer, bisect a known positive pool,
+testing one half at each step and retaining a positive half until
+one item remains. Remove only this item from the group, keeping all
+other unnamed items available. Repeat until $s$ items are found or
+all groups are finished. There are at most $s$ negative group tests
+and $s$ positive group tests, each positive one followed by at most
+$\lceil\log_2\lceil n/s\rceil\rceil$ bisections.
+Since $\binom ns=\prod_{j=0}^{s-1}(n-j)/(s-j)\ge(n/s)^s$,
+these bounds give order $s(1+\log_2(n/s))$ uniformly.
+They need not coincide.
 
 \subsection{Two sharper truthful results}
 For fixed tests and $t=0$ the minimum is $n$ for every $s\ge1$.
@@ -360,11 +444,24 @@ to fewer items is always permitted by declaring the others bad.
 The repository \cite{repo} contains the full Lean sources.
 \texttt{Game}, \texttt{Merge}, \texttt{Lower} and \texttt{Build}
 establish the one-lie model, contraction and both invariants.
-\texttt{Hunt.calculator} in \texttt{Table.lean} certifies the table.
+For Theorem~\ref{main}, \texttt{Hunt.calculator} in \texttt{Table.lean}
+proves the equivalence at each depth and \texttt{Hunt.firstPositive}
+proves existence and minimality of the first positive depth within $3n$.
+The numerical array is output of \texttt{RunTable.lean}, separate from
+these universal statements.
 \texttt{Excellent.problem\_one} and \texttt{DecoderAudit.audited}
-cover the fixed case. \texttt{Many.exactMinimum} certifies the general
-minimum, and \texttt{Two.exactFamily} covers the infinite family.
-Run \texttt{sh verify.sh} with Lean and Mathlib 4.19.0.
+cover the fixed case. For Theorem~5, \texttt{Many.decideBudget} in
+\texttt{General.lean} proves the equivalence at every depth.
+\texttt{Many.profileCriterion} in \texttt{Minimum.lean} combines it
+with the stopping bound and the optimality proved by
+\texttt{Many.exactMinimum}. The theorem \texttt{Two.exactFamily}
+covers the infinite family.
+The count-regime formulas and general truthful adaptive order
+bounds are proved on paper. They have no separate Lean formalization.
+For $2\le s<n$ the explicit results are the fixed truthful minimum
+and the stated two-item truthful family. The remaining cases of
+Problem 3 are open here beyond the decision procedure and bounds.
+Use Lean and Mathlib 4.19.0 for the formal checks.
 The numerical demonstrations are separate tests of the implementations.
 
 These results assume exact pooled replies except for a bounded number
@@ -376,10 +473,10 @@ exposition. Research priority has not been independently established.
 
 \begin{thebibliography}{9}
 \bibitem{GK} Gupta and Katona. \emph{Finding one excellent element in
-case of one lie}. \href{https://arxiv.org/pdf/2507.13948\#page=7}{Preprint, problems 1--3}.
-\href{https://doi.org/10.1007/s42519-026-00560-9}{Journal version, 2026}.
+case of one lie}. \href{https://arxiv.org/pdf/2507.13948\#page=7}{arXiv:2507.13948, problems 1--3}.
+\href{https://doi.org/10.1007/s42519-026-00560-9}{2026, doi:10.1007/s42519-026-00560-9}.
 \bibitem{CHL} Chang, Hwang and Lin.
-\href{https://www.sciencedirect.com/science/article/pii/0166218X82900671}{Group testing with two defectives}, 1982.
+\href{https://www.sciencedirect.com/science/article/pii/0166218X82900671}{Group testing with two defectives}, 1982. PII: 0166218X82900671.
 \bibitem{repo} T. de Gaspari. \emph{One Paper, Three Search Problems}.
 \url{https://github.com/ae-hackathons/finding-one}.
 \end{thebibliography}

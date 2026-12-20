@@ -20,6 +20,7 @@ Checking Complete
 Checking Table
 'Hunt.all_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Hunt.calculator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hunt.firstPositive' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking Profiles
 Profiles.lean:33:0: warning: automatically included section variable(s) unused in theorem 'Profiles.hist_pos':
   [Fintype α]
@@ -77,6 +78,7 @@ note: this linter can be disabled with `set_option linter.unusedSectionVars fals
 'Many.decideBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking Minimum
 'Many.exactMinimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Many.profileCriterion' depends on axioms: [propext, Classical.choice, Quot.sound]
 Checking Fixed
 'Fixed.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Fixed.upper' depends on axioms: [propext, Classical.choice, Quot.sound]

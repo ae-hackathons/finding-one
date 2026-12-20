@@ -2,13 +2,13 @@
 
 > **Indago · Hosted review**
 >
-> Indago marked the paper “blocked”. The reviewers disagreed on whether the recurrence in Theorem 5 fully answers the question about finding several good items.
+> Indago blocked the original paper over the scope of Problem 3. The revision gives new bounds and passed 127 local Lean theorem checks. The new bounds are proved on paper.
 >
-> [Indago report](https://indago.ae.studio/submissions/ea46d425-46fe-4716-b9b1-0edf894156f3) (AE Studio sign-in) · [Local verification record](INDAGO.md)
+> [Indago report](https://indago.ae.studio/submissions/ea46d425-46fe-4716-b9b1-0edf894156f3) (AE Studio sign-in) · [Revision and verification record](INDAGO.md)
 
 **Formal proof in Lean 4**
 
-[Slides 22–27](talk.pdf#page=22) explain the proof and show the Lean code for the main steps. The appendix speaker notes contain the full source. The [Lean project](lean-proof.zip) includes the source files, build instructions and verification log. The same ZIP is attached to the PDF.
+[Slides 22–27](talk.pdf#page=22) explain the proof and show the Lean code for the main steps. The speaker notes document the original proof. The [Lean project](lean-proof.zip) includes the source files, build instructions and verification log. Use the linked ZIP for the revised sources.
 
 [Full paper](https://ae-hackathons.github.io/finding-one/paper.pdf) · [LaTeX source](paper.tex) · [Public slides](https://ae-hackathons.github.io/finding-one/talk.pdf) · [Five-minute talk](TALK.md) · [Submission](SUBMISSION.md) · [Fresh Lean build](proof-check.txt)
 
@@ -44,7 +44,9 @@ Why can we restrict the questions? If a test omits x fresh items and includes k 
 
 ## 3. Find s items or report a smaller count
 
-We interpret the fallback literally. The solver need only report the count r when r < s. For positive n and s, [Many.exactMinimum](Minimum.lean) gives the exact minimum by finite recurrence for both fixed and adaptive tests and any lie budget t. With no items, zero tests suffice. With truthful fixed tests the answer is n for every positive s by [deletion](Fixed.lean). With truthful adaptive tests and s=2, [Two.exactFamily](Two.lean) gives exactly 2k for 2^k−1 items, k ≥ 3.
+We interpret the fallback literally. The solver need only report the count r when r < s. For positive n and s, [Many.exactMinimum](Minimum.lean) gives a finite algorithm for the minimum for both fixed and adaptive tests and any lie budget t. With no items, zero tests suffice. With truthful fixed tests the answer is n for every positive s by [deletion](Fixed.lean). With truthful adaptive tests and s=2, [Two.exactFamily](Two.lean) gives exactly 2k for 2^k−1 items, k ≥ 3.
+
+For s ≥ n the problem reduces to finding the count. The paper proves exact depths n(t+1)+t adaptively and n(2t+1) with fixed tests. [Small-game checks](count_cases.py) include the two-item, one-lie case with five adaptive and six fixed tests. For truthful adaptive tests and 1 ≤ s ≤ n, the minimum has order s(1 + log₂(n/s)). These new bounds are proved on paper. General explicit minima for the remaining cases are open here.
 
 ### A capacity formula for truthful adaptive tests
 
